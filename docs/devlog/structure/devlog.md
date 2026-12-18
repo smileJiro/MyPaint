@@ -9,4 +9,5 @@
 - [맥락] hit/miss의 목적은 devlog 시스템 자체를 유지할지 사용자가 판단하는 것이다. 그래서 줄 단위가 아니라 파일 단위 조회 결과를 센다
 - [주의] 집계는 Claude가 스스로 호출한다. devlog를 읽지 않은 세션은 아무것도 남기지 않으므로 조회 빈도는 실제보다 적게 잡힌다
 - [주의] Windows PowerShell 5.1은 BOM 없는 `.ps1`을 ANSI로 읽는다. 한글이 든 스크립트는 UTF-8 BOM으로 저장한다
-- [주의] Windows PowerShell 5.1에서 `-File`로 실행하면 param 기본값 안의 `$PSScriptRoot`가 비어 있다. 기본 경로는 본문에서 계산한다
+- [주의] Windows PowerShell 5.1에서 `[Parameter()]` 특성을 쓴 스크립트는 param 기본값 안의 `$PSScriptRoot`가 비어 있다. 기본 경로는 본문에서 계산한다
+- [주의] 집계 호출은 `tools/devlog/devlog-stat.cmd`처럼 `/`로 쓴다. 역슬래시는 Git Bash에서 사라져 명령을 찾지 못한다

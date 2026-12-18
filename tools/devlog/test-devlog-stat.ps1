@@ -67,6 +67,19 @@ Check 9 ($r.Code -eq 0) "report from another folder: exit $($r.Code)"
 Check 9 ((Test-Path -LiteralPath $strayLog) -eq $strayExisted) 'report from another folder: stats.log appeared in the current folder'
 Check 9 ((Test-Path -LiteralPath $realLog) -eq $realLogExisted) 'report from another folder: real stats.log was created'
 
+$r = Invoke-Stat @('hit', './tools/fill')
+Check 10 ((Get-LogLines | Select-Object -Last 1) -match ' hit tools/fill$') "dot-slash path: last line '$(Get-LogLines | Select-Object -Last 1)'"
+
+$missingDir = Join-Path $env:TEMP ('devlog-stat-missing-' + [guid]::NewGuid().ToString('N'))
+$all = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $script, 'hit', 'a/b', '-LogPath', (Join-Path $missingDir 'x.log'))
+$out = & powershell @all 2>$null | Out-String
+Check 11 ($LASTEXITCODE -eq 1) "unwritable log: exit $LASTEXITCODE"
+Check 11 (-not ($out -match ' hit a/b')) 'unwritable log: reported the record as written'
+
+$r = Invoke-Stat @('report')
+$header = @($r.Out -split "`r?`n" | Where-Object { $_.Trim() })[0]
+Check 12 ($header -match '^파일 {17}  hit  miss\s*$') "report header alignment: '$header'"
+
 if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -Confirm:$false }
 
 if ($failures.Count -gt 0) {

@@ -25,7 +25,7 @@ description: 브레인스토밍이 끝났을 때와 주요 기능 구현이 끝�
 위치는 `docs/devlog/<영역>/<기능>.md`이다. 파일이 없으면 만든다.
 
 - 영역: `build`, `structure`, `canvas`, `tools`, `edit`, `ui`, `file`, `filter`, `verify`, `perf`
-- 기능: 기능 표의 항목 하나 수준이다. 예: `canvas/pixel-format`, `tools/fill`, `edit/undo-redo`
+- 기능: `docs/intent/mypaint.md`의 "기반 기능" 표에 있는 항목 하나 수준이다. 예: `canvas/pixel-format`, `tools/fill`, `edit/undo-redo`
 - 파일은 제목 한 줄, 빈 줄, 기록 목록으로만 이루어진다.
 
 ```

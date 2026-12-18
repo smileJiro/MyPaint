@@ -18,6 +18,7 @@ function Get-FeaturePath {
     param([string]$Raw)
     if (-not $Raw) { return '' }
     $feature = $Raw.Trim() -replace '\\', '/'
+    $feature = $feature -replace '^(\./)+', ''
     $feature = $feature -replace '^/*docs/devlog/', ''
     $feature = $feature -replace '\.md$', ''
     return $feature.Trim('/')
@@ -29,8 +30,26 @@ function Add-Record {
     if (-not $feature -or $feature -match '\s') { Show-Usage }
     $line = '{0} {1} {2}' -f (Get-Date -Format 'yyyy-MM-dd'), $Kind, $feature
     $utf8 = New-Object System.Text.UTF8Encoding $false
-    [System.IO.File]::AppendAllText($LogPath, $line + "`r`n", $utf8)
+    try {
+        [System.IO.File]::AppendAllText($LogPath, $line + "`r`n", $utf8)
+    }
+    catch {
+        Write-Output "로그에 쓰지 못했다: $LogPath"
+        exit 1
+    }
     Write-Output $line
+}
+
+function Get-DisplayWidth {
+    param([string]$Text)
+    $wide = ([regex]::Matches($Text, '[\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7A3\uFF00-\uFFEF]')).Count
+    return $Text.Length + $wide
+}
+
+function Format-Row {
+    param([string]$Label, [int]$Width, $Hit, $Miss)
+    $padding = ' ' * [Math]::Max($Width - (Get-DisplayWidth $Label), 0)
+    return ('{0}{1}{2,5}{3,6}' -f $Label, $padding, $Hit, $Miss)
 }
 
 function Show-Report {
@@ -50,21 +69,21 @@ function Show-Report {
     }
 
     $features = @($counts.Keys | Sort-Object)
-    $width = [Math]::Max(($features | Measure-Object -Property Length -Maximum).Maximum, 4) + 2
-    $format = "{0,-$width}{1,5}{2,6}"
+    $longest = ($features | ForEach-Object { Get-DisplayWidth $_ } | Measure-Object -Maximum).Maximum
+    $width = [Math]::Max($longest, 4) + 2
     $totalHit = 0
     $totalMiss = 0
 
-    Write-Output ($format -f '파일'.PadRight($width - 2), 'hit', 'miss')
+    Write-Output (Format-Row '파일' $width 'hit' 'miss')
     foreach ($feature in $features) {
         $hit = $counts[$feature].hit
         $miss = $counts[$feature].miss
         $totalHit += $hit
         $totalMiss += $miss
-        Write-Output ($format -f $feature, $hit, $miss)
+        Write-Output (Format-Row $feature $width $hit $miss)
     }
     $rate = [Math]::Round(100.0 * $totalHit / ($totalHit + $totalMiss), [MidpointRounding]::AwayFromZero)
-    Write-Output (($format -f '합계'.PadRight($width - 2), $totalHit, $totalMiss) + "   (hit $rate%)")
+    Write-Output ((Format-Row '합계' $width $totalHit $totalMiss) + "   (hit $rate%)")
 }
 
 switch -CaseSensitive ($Command) {
