@@ -19,6 +19,8 @@ MFC 대화 상자 기반 그림판 채용 과제.
   - 에이전트에게 코드 작업을 맡길 때는 지시문에 이 규칙을 포함한다.
 - 코드 작업은 superpowers 플러그인 스킬로 아래 순서를 따른다.
   1. **브레인스토밍**: `superpowers:brainstorming`으로 설계 방향을 정한다.
+     - 시작할 때 다룰 기능의 `docs/devlog/<영역>/<기능>.md`를 읽는다. 관련 기록이 있었으면 `tools\devlog\devlog-stat.cmd hit <영역>/<기능>`, 없었거나 파일이 없으면 `miss`로 호출한다.
+     - 브레인스토밍이나 주요 기능 구현이 끝나면 `devlog` 스킬로 기록을 남긴다.
   2. **기능 명세**: `superpowers:writing-plans`로 명세와 구현 계획을 문서로 남긴다.
   3. **구현**: `superpowers:executing-plans` 또는 `superpowers:subagent-driven-development`로 계획대로 구현한다.
   4. **검증**: `superpowers:verification-before-completion`으로 빌드와 동작을 확인한 뒤에만 완료라고 보고한다.
