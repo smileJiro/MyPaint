@@ -25,23 +25,58 @@
 - 약어는 단어처럼 씁니다: `DibSection`, `RoiRect` (`DIBSection`이 아님).
 - bool은 질문형으로 짓습니다: `IsModified()`, `m_hasSelection`.
 
-## 2. 파일과 폴더
+## 2. 파일, 폴더, Visual Studio 필터
+
+### 파일
 
 - 클래스 하나에 파일 한 쌍. 파일 이름은 **클래스 이름에서 접두사 `C`를 뺀 것**입니다: `CCanvasView` → `CanvasView.h/.cpp`.
-- 폴더는 역할별로 나누고, Visual Studio 필터도 같은 구조로 맞춥니다.
-
-| 폴더 | 내용 |
-|---|---|
-| `MyPaint/App/` | 앱 클래스, 메인 대화 상자, 프로젝트 기반 클래스 |
-| `MyPaint/Core/` | 캔버스 문서(픽셀 버퍼), 실행 취소, 좌표 변환 등 MFC 창에 의존하지 않는 로직 |
-| `MyPaint/View/` | 캔버스 뷰 등 화면 표시를 맡는 창 클래스 |
-| `MyPaint/Tools/` | 그리기 도구 |
-| `MyPaint/Command/` | 치트 명령 시스템, 스크립트 실행 |
-| `MyPaint/Imaging/` | 이식한 이미지 필터 모듈 |
-| `MyPaint/UI/` | 툴바, 팔레트, 필터 대화 상자 등 보조 UI |
-
-- include는 프로젝트 루트 기준 경로로 씁니다: `#include "Core/Canvas.h"`.
 - 이식한 필터 모듈도 이 표준(이름, 네임스페이스 `mp`)에 맞춰 옮깁니다. 스타일이 다른 코드가 섞이면 유지보수 비용이 계속 들기 때문입니다.
+
+### 분류
+
+모든 코드는 아래 네 분류 중 하나에 속합니다. 번호가 작을수록 기반에 가깝습니다. **의존은 같은 번호이거나 더 작은 번호 쪽으로만** 향합니다. 예를 들어 `Object`는 `UI`를 include하지 않습니다.
+
+| 번호. 분류 | 내용 | 예 |
+|---|---|---|
+| `0.Util` | 어디서나 쓰는 작은 도구. 다른 분류에 의존하지 않음 | RAII 가드, 픽셀 유틸리티, 예외 타입, 로그 |
+| `1.System` | 객체를 만들고, 묶고, 실행하는 관리자 | 치트 명령 시스템, 실행 취소 기록, 파일 입출력, 필터 팩토리와 파이프라인 |
+| `2.Object` | 시스템이 다루는 대상 | 캔버스 문서(픽셀 버퍼), 그리기 도구, 이미지 필터 |
+| `3.UI` | MFC 창과 대화 상자 | 프로젝트 기반 클래스, 메인 대화 상자, 캔버스 뷰, 필터 대화 상자 |
+
+각 분류 아래에는 기능이나 클래스 묶음 단위로 하위 분류를 둡니다: `2.Object\Filter\Grayscale`, `1.System\Command`.
+
+### 실제 폴더: 헤더는 Public, cpp는 Private
+
+```
+MyPaint/
+├─ pch.h, pch.cpp, framework.h, targetver.h, Resource.h, MyPaint.rc   ← 프로젝트 공통 파일은 루트
+├─ Public/
+│   ├─ Util/...
+│   ├─ System/Command/CommandRegistry.h
+│   ├─ Object/Filter/Grayscale/FilterGrayscale.h
+│   └─ UI/...
+└─ Private/
+    ├─ Util/...
+    ├─ System/Command/CommandRegistry.cpp
+    ├─ Object/Filter/Grayscale/FilterGrayscale.cpp
+    └─ UI/...
+```
+
+- **모든 `.h`는 `Public/`, 모든 `.cpp`는 `Private/`** 아래에 둡니다. 두 폴더의 하위 구조는 똑같이 맞춥니다.
+- 실제 폴더 이름에는 번호를 붙이지 않습니다(`Util`, `System`, `Object`, `UI`). 번호는 include 경로를 길게 만들 뿐이라, 정렬이 필요한 Visual Studio 필터에만 씁니다.
+- 프로젝트 공통 파일(`pch`, `framework.h`, `targetver.h`, `Resource.h`, `.rc`)은 MFC 마법사가 기대하는 위치인 프로젝트 루트에 그대로 둡니다.
+- 포함 디렉터리에 `$(ProjectDir)Public`이 들어 있으므로, include는 `Public/` 아래 경로로 씁니다: `#include "System/Command/CommandRegistry.h"`.
+
+### Visual Studio 필터 (`.vcxproj.filters`)
+
+이전 ImageProcessor 프로젝트의 필터 규칙을 그대로 씁니다.
+
+- 최상위 필터는 **번호가 붙은 분류 이름**입니다: `0.Util`, `1.System`, `2.Object`, `3.UI`. 번호가 있어서 솔루션 탐색기에서 기반 → 상위 순서로 정렬됩니다.
+- 하위 필터는 실제 폴더의 하위 경로와 같은 이름을 씁니다: `2.Object\Filter\Grayscale`.
+- **같은 클래스의 `.h`와 `.cpp`는 같은 필터**에 둡니다. 실제 폴더는 Public과 Private으로 나뉘어 있어도, 솔루션 탐색기에서는 한곳에서 함께 열 수 있게 하기 위해서입니다.
+- 프로젝트 공통 파일(`pch`, `framework.h`, `targetver.h`, `Resource.h`)과 진입점(`MyPaint.h/.cpp`)은 필터 없이 루트에 둡니다.
+- 리소스 파일(`.rc`, `.rc2`, 아이콘)은 `Resource` 필터에 둡니다.
+- 파일을 추가하거나 옮길 때는 `.vcxproj`와 `.vcxproj.filters`를 함께 고칩니다. 필터에 속하지 않은 파일이 남지 않게 합니다.
 
 ## 3. 서식
 
