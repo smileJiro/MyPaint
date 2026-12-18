@@ -1,6 +1,10 @@
 # MyPaint
 
-MFC 대화 상자 기반 그림판 채용 과제. 목표와 범위는 `docs/intent/mypaint.md`, 코딩 규칙은 `docs/conventions.md`를 따른다.
+MFC 대화 상자 기반 그림판 채용 과제.
+
+- 과제 요건과 제약: `docs/assignment.md` (기획보다 우선)
+- 목표, 범위, 작업 순서와 진행 상태: `docs/intent/mypaint.md`
+- 코딩 규칙: `docs/conventions.md`
 
 ## 작업 지시 해석
 
